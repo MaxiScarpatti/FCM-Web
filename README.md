@@ -2,7 +2,7 @@
 
 Sitio web para la Federación Cordobesa de Motociclismo: centraliza novedades, próximas fechas, reglamentos y la documentación que necesitan los pilotos para competir.
 
-🔗 **Demo:** [TU-LINK.vercel.app](https://TU-LINK.vercel.app)
+🔗 **Demo:** [https://fcm-web-beige.vercel.app/](https://fcm-web-beige.vercel.app/)
 👨‍💻 **Diseño y desarrollo:** [Maxi Scarpatti](https://github.com/MaxiScarpatti)
 
 ---
