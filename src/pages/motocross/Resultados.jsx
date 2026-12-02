@@ -1,4 +1,5 @@
-const ResultadosMotocross = () => {
-    return <h1>Resultados de Motocross</h1>;
-  };
-  export default ResultadosMotocross;
+import React from 'react';
+import ResultadosPage from '../../components/ResultadosPage';
+export default function ResultadosMotocross() {
+  return <ResultadosPage disciplina="Motocross" />;
+}

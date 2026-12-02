@@ -1,41 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { Link }  from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const MenuIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="24"
-    height="24"
-    stroke="currentColor"
-    strokeWidth="2"
-    fill="none"
-  >
+  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="2" fill="none">
     <path d="M3 12h18M3 6h18M3 18h18" />
   </svg>
 );
 
 const CloseIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="24"
-    height="24"
-    stroke="currentColor"
-    strokeWidth="2"
-    fill="none"
-  >
+  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="2" fill="none">
     <path d="M18 6L6 18M6 6l12 12" />
   </svg>
 );
 
-const ChevronIcon = () => (
+const ChevronIcon = ({ open }) => (
   <svg
     viewBox="0 0 24 24"
-    width="16"
-    height="16"
+    width="13"
+    height="13"
     stroke="currentColor"
-    strokeWidth="2"
+    strokeWidth="2.5"
     fill="none"
-    className="menu-chevron"
+    style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
   >
     <path d="M6 9l6 6 6-6" />
   </svg>
@@ -46,6 +32,7 @@ function Menu() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeMobileSubmenu, setActiveMobileSubmenu] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const menuItems = [
     { label: 'Inicio', link: '/' },
@@ -85,6 +72,13 @@ function Menu() {
         { label: 'Calendario', link: '/quadcross/calendario' }
       ]
     },
+    {
+      label: 'Requisitos',
+      submenus: [
+        { label: 'Pilotos', link: '/requisitospilotos' },
+        { label: 'Otras entidades', link: '/requisitos/entidades' }
+      ]
+    },
     { label: 'Contacto', link: '/contacto' }
   ];
 
@@ -96,57 +90,35 @@ function Menu() {
         setActiveMobileSubmenu(null);
       }
     };
-
+    const handleScroll = () => setScrolled(window.scrollY > 10);
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
-  const handleMouseEnter = (index) => {
-    if (!isMobile) {
-      setActiveMenu(index);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (!isMobile) {
-      setActiveMenu(null);
-    }
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-    setActiveMobileSubmenu(null);
-  };
-
-  const toggleMobileSubmenu = (index) => {
-    setActiveMobileSubmenu(activeMobileSubmenu === index ? null : index);
-  };
-
-  const handleLinkClick = () => {
-    setIsMobileMenuOpen(false);
-    setActiveMobileSubmenu(null);
-  };
+  const handleMouseEnter = (index) => { if (!isMobile) setActiveMenu(index); };
+  const handleMouseLeave = () => { if (!isMobile) setActiveMenu(null); };
+  const toggleMobileMenu = () => { setIsMobileMenuOpen(!isMobileMenuOpen); setActiveMobileSubmenu(null); };
+  const toggleMobileSubmenu = (index) => { setActiveMobileSubmenu(activeMobileSubmenu === index ? null : index); };
+  const handleLinkClick = () => { setIsMobileMenuOpen(false); setActiveMobileSubmenu(null); };
 
   return (
-    <nav className="nav-container">
-      <button 
-        className="mobile-menu-toggle"
-        onClick={toggleMobileMenu}
-        aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-      >
+    <nav className={`nav-container${scrolled ? ' nav-scrolled' : ''}`}>
+      <button className="mobile-menu-toggle" onClick={toggleMobileMenu} aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}>
         {isMobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
       </button>
 
-      <ul className={`main-menu ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+      <ul className={`main-menu${isMobileMenuOpen ? ' mobile-open' : ''}`}>
         {menuItems.map((item, index) => (
           <li
             key={index}
             onMouseEnter={() => handleMouseEnter(index)}
             onMouseLeave={handleMouseLeave}
-            className={`menu-item ${item.submenus ? 'has-submenu' : ''} ${
-              activeMobileSubmenu === index ? 'submenu-active' : ''
-            }`}
+            className={`menu-item${item.submenus ? ' has-submenu' : ''}${activeMobileSubmenu === index ? ' submenu-active' : ''}`}
           >
             {item.submenus ? (
               <button
@@ -155,29 +127,18 @@ function Menu() {
                 aria-expanded={activeMobileSubmenu === index}
               >
                 {item.label}
-                <ChevronIcon />
+                <ChevronIcon open={activeMobileSubmenu === index} />
               </button>
             ) : (
-              <Link to={item.link} onClick={handleLinkClick}>
-                {item.label}
-              </Link>
+              <Link to={item.link} onClick={handleLinkClick}>{item.label}</Link>
             )}
 
             {item.submenus && (
-              <div
-                className={`submenu ${
-                  (activeMenu === index && !isMobile) || activeMobileSubmenu === index ? 'active' : ''
-                }`}
-              >
+              <div className={`submenu${(activeMenu === index && !isMobile) || activeMobileSubmenu === index ? ' active' : ''}`}>
                 {item.submenus.map((submenu, subIndex) => (
-                  <a
-                    key={subIndex}
-                    href={submenu.link}
-                    className="submenu-item"
-                    onClick={handleLinkClick}
-                  >
+                  <Link key={subIndex} to={submenu.link} className="submenu-item" onClick={handleLinkClick}>
                     {submenu.label}
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}

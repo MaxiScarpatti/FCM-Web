@@ -1,4 +1,4 @@
-import './App.css';
+import './index.css';
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Contacto from "./pages/contacto";
 import ResultadosMotocross from "./pages/motocross/Resultados";
@@ -21,7 +21,7 @@ import Home from "./pages/Home";
 import Header from './components/Header';
 import Menu from "./components/Menu";
 import Footer from './components/Footer';
-
+import RequisitosPilotos from './pages/RequisitosPilotos';
 function App() {
   return (
     <div className="App">
@@ -31,6 +31,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/contacto" element={<Contacto />} />
+          <Route path="/RequisitosPilotos" element={<RequisitosPilotos />} />
           {/* Motocross */}
           <Route path="/motocross/resultados" element={<ResultadosMotocross />} />
           <Route path="/motocross/campeonato" element={<CampeonatoMotocross />} />
